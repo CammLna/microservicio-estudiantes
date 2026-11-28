@@ -37,16 +37,23 @@ jobs:
 
       - name: Configurar clave SSH para EC2
         run: |
-          mkdir -p ~/.ssh
-          printf '%s\n' "${{ secrets.AWS_KEY }}" > ~/.ssh/id_key
-          chmod 600 ~/.ssh/id_key
-          ssh-keyscan -H "${{ secrets.AWS_IP }}" >> ~/.ssh/known_hosts
+          set -e
+          export HOME="${HOME:-$RUNNER_TEMP}"
+          if [ -e "$HOME/.ssh" ] && [ ! -d "$HOME/.ssh" ]; then
+            rm -f "$HOME/.ssh"
+          fi
+          mkdir -p "$HOME/.ssh"
+          chmod 700 "$HOME/.ssh"
+          printf '%s\n' "${{ secrets.AWS_KEY }}" > "$HOME/.ssh/id_key"
+          chmod 600 "$HOME/.ssh/id_key"
+          ssh-keyscan -H "${{ secrets.AWS_IP }}" >> "$HOME/.ssh/known_hosts"
 
       - name: Desplegar microservicio en EC2
         id: deploy_ec2
         run: |
           DEPLOY_START=$(date +%s)
-          ssh -i ~/.ssh/id_key "ubuntu@${{ secrets.AWS_IP }}" << 'EOF'
+          export HOME="${HOME:-$RUNNER_TEMP}"
+          ssh -i "$HOME/.ssh/id_key" "ubuntu@${{ secrets.AWS_IP }}" << 'EOF'
             set -e
             APP_DIR="$HOME/microservicio-estudiantes"
 
