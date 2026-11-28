@@ -44,9 +44,16 @@ jobs:
           fi
           mkdir -p "$HOME/.ssh"
           chmod 700 "$HOME/.ssh"
-          printf '%s\n' "${{ secrets.AWS_KEY }}" > "$HOME/.ssh/id_key"
+          printf '%s\n' "${{ secrets.AWS_KEY }}" | tr -d '\r' > "$HOME/.ssh/id_key"
           chmod 600 "$HOME/.ssh/id_key"
-          ssh-keyscan -H "${{ secrets.AWS_IP }}" >> "$HOME/.ssh/known_hosts"
+
+          for i in 1 2 3; do
+            if ssh-keyscan -T 10 -H "${{ secrets.AWS_IP }}" >> "$HOME/.ssh/known_hosts" 2>/dev/null; then
+              break
+            fi
+            sleep 3
+          done
+          test -s "$HOME/.ssh/known_hosts"
 
       - name: Desplegar microservicio en EC2
         id: deploy_ec2
