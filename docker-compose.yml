@@ -1,12 +1,16 @@
-version: '3.8'
-
 services:
-  microservicio:
+  microservicio-estudiantes:
     build: .
-    container_name: microservicio_estudiantes
+    container_name: microservicio-estudiantes
     ports:
       - "5000:5000"
+    restart: unless-stopped
     environment:
-      - PORT=5000
-      - ENV=production
-    restart: always
+      - PYTHONUNBUFFERED=1
+    logging:
+      driver: awslogs
+      options:
+        awslogs-region: us-east-1
+        awslogs-group: /devops/microservicio-estudiantes
+        awslogs-create-group: "true"
+        awslogs-stream: contenedor-flask

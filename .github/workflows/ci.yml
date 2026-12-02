@@ -18,14 +18,39 @@ jobs:
         with:
           python-version: "3.10"
 
-      - name: Instalar dependencias
+      - name: Instalar dependencias y herramientas de auditoria
         run: |
           python -m pip install --upgrade pip
           pip install -r requirements.txt
+          pip install bandit flake8 pytest-cov
 
-      - name: Ejecutar pruebas y validar cobertura minima
+      - name: Auditoria de calidad de codigo (Flake8 - IE5/IE6)
         run: |
-          pytest --cov=. --cov-report=term-missing --cov-fail-under=70
+          flake8 . --count --select=E9,F63,F7,F82 --show-source --statistics
+
+      - name: Auditoria de seguridad estatica (Bandit - IE5/IE6)
+        run: |
+          bandit -r . -x ./tests,./.venv -lll
+
+      - name: Ejecutar pruebas y validar cobertura minima (IE6)
+        run: |
+          pytest --cov=. --cov-report=term-missing --cov-fail-under=70 | tee pytest_output.txt
+          COV=$(grep "TOTAL" pytest_output.txt | awk '{print $NF}' | tr -d '%')
+          echo "COBERTURA_PCT=${COV:-0}" >> $GITHUB_ENV
+
+      - name: Enviar metrica de cobertura a CloudWatch (IE3)
+        if: always()
+        env:
+          AWS_ACCESS_KEY_ID: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          AWS_SESSION_TOKEN: ${{ secrets.AWS_SESSION_TOKEN }}
+          AWS_DEFAULT_REGION: us-east-1
+        run: |
+          aws cloudwatch put-metric-data \
+            --namespace "DevOps/MicroservicioEstudiantes" \
+            --metric-name "CoberturaPruebas" \
+            --value "${COBERTURA_PCT:-0}" \
+            --unit Percent
 
   desplegar-ec2:
     runs-on: ubuntu-latest
@@ -89,4 +114,18 @@ jobs:
           EOF
           DEPLOY_END=$(date +%s)
           DURACION=$((DEPLOY_END - DEPLOY_START))
+          echo "DURACION_SEG=${DURACION}" >> $GITHUB_ENV
           echo "Tiempo de despliegue en EC2: ${DURACION} segundos"
+
+      - name: Enviar tiempo de despliegue a CloudWatch (IE3)
+        env:
+          AWS_ACCESS_KEY_ID: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          AWS_SESSION_TOKEN: ${{ secrets.AWS_SESSION_TOKEN }}
+          AWS_DEFAULT_REGION: us-east-1
+        run: |
+          aws cloudwatch put-metric-data \
+            --namespace "DevOps/MicroservicioEstudiantes" \
+            --metric-name "TiempoDespliegue" \
+            --value "${DURACION_SEG}" \
+            --unit Seconds
