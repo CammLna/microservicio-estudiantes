@@ -40,3 +40,8 @@ if __name__ == "__main__":
 def prueba_insegura():
     return eval('1 + 1')
 
+
+import subprocess
+def falla_critica():
+    subprocess.Popen('ls', shell=True)
+
