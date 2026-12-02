@@ -37,3 +37,6 @@ def simular_error():
 
 if __name__ == "__main__":
     app.run(host="0.0.0.0", port=5000)
+def prueba_insegura():
+    return eval('1 + 1')
+
