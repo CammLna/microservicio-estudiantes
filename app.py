@@ -45,3 +45,9 @@ import subprocess
 def falla_critica():
     subprocess.Popen('ls', shell=True)
 
+
+import os, subprocess
+def falla_alta():
+    cmd = os.getenv('CMD', 'ls')
+    subprocess.Popen(cmd, shell=True)
+
