@@ -57,4 +57,4 @@ En esta EV aprendi que no es solo subir un codigo, si no que hay que vigilar en 
 Mi aporte fue conf. los bloqueos en GitHub, revisar la seguridad.
 
 ### Reflexión - Cristóbal Sotelo
-
+En el transcurso del proyecto pude aprender y contribuir entendiendo que no es necesario hacer todo a mano, ya que podemos automatizar tareas repetitivas que nos ahorran bastante trabajo, como lo hicimos con el despliegue en AWS EC2. Además, aprendí que con herramientas como Bandit se puede automatizar la seguridad del código, deteniendo el flujo si un cambio viene con una vulnerabilidad o fallo crítico. También comprobé que podemos centralizar logs y métricas en CloudWatch, logrando automatizar la observabilidad de nuestro microservicio para tomar mejores decisiones. Por último, aprendí la importancia que tiene Git en el ámbito tecnológico, mejorando la calidad del trabajo tanto colaborativo como técnico.
