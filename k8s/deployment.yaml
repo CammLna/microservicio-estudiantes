@@ -1,0 +1,41 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: microservicio-estudiantes
+  labels:
+    app: microservicio-estudiantes
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: microservicio-estudiantes
+  template:
+    metadata:
+      labels:
+        app: microservicio-estudiantes
+    spec:
+      containers:
+        - name: microservicio-estudiantes
+          image: camila999/microservicio-estudiantes:latest
+          ports:
+            - containerPort: 5000
+          resources:
+            requests:
+              cpu: "100m"
+              memory: "128Mi"
+            limits:
+              cpu: "250m"
+              memory: "256Mi"
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: microservicio-estudiantes-svc
+spec:
+  selector:
+    app: microservicio-estudiantes
+  ports:
+    - protocol: TCP
+      port: 80
+      targetPort: 5000
+  type: ClusterIP
